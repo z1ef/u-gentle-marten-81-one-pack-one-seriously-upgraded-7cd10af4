@@ -62,33 +62,17 @@ def output_path():
 
 
 def main():
-    if not (1 <= len(RECIPE) <= MAX_CHARS):
-        raise ValueError(
-            "recipe is %d characters, gate needs 1-%d"
-            % (len(RECIPE), MAX_CHARS)
-        )
     if not RECIPE.strip():
-        raise ValueError("recipe is only whitespace")
-
+        raise ValueError("recipe is empty")
+    if len(RECIPE) > MAX_CHARS:
+        raise ValueError("recipe exceeds 1000 characters")
     path = output_path()
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(RECIPE + "\n")
-    # The grader collects outputs as another user: the file must be
-    # world-readable. Only the file is chmodded, never the directory.
-    os.chmod(path, 0o644)
-    # Read back and enforce the gate ourselves: UTF-8 text, 1-1000
-    # characters, not only whitespace, byte-identical to the recipe.
-    with open(path, "r", encoding="utf-8") as handle:
-        written = handle.read()
-    if written != RECIPE + "\n":
-        raise ValueError("written entry.txt does not match the recipe")
-    if not (1 <= len(written) <= MAX_CHARS + 1):
-        raise ValueError("written entry.txt failed the gate check")
-    return 0
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(RECIPE)
+        if not RECIPE.endswith("\n"):
+            f.write("\n")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
